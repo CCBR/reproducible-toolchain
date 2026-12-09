@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v6
       - id: changed-files
         name: Check changed files
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         uses: CCBR/actions/changed-files@latest
         with:
           paths: |
@@ -79,7 +80,8 @@ jobs:
           git commit -m "ci: 🧜‍♀️ update mermaid diagram SVGs" && git push || echo "nothing to commit"
 
       - name: render readme
-        if: contains(needs.changed-files.outputs.changed_files_json, 'README.qmd')
+        if: github.event_name == 'workflow_dispatch' ||
+          contains(needs.changed-files.outputs.changed_files_json, 'README.qmd')
         run: |
           quarto render README.qmd --to gfm --output README.md
           git add README.md
